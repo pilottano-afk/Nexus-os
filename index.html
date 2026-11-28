@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS_OS // Vibecoding Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel per compilare JSX nel browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { mono: ['"JetBrains Mono"', 'monospace'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0A0A0B; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #111113; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    </style>
+</head>
+<body class="text-gray-200 font-mono">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Icone SVG inline per evitare dipendenze esterne
+        const IconTerminal = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>;
+        const IconTrendingUp = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>;
+        const IconGitBranch = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>;
+        const IconZap = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>;
+        const IconActivity = () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>;
+        const IconSend = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>;
+
+        function App() {
+            const [command, setCommand] = useState('');
+            const [messages, setMessages] = useState([
+                { role: 'nexus', text: 'System initialized. Trading engine online. Edge finder scanning markets. Awaiting command.' }
+            ]);
+
+            const handleCommand = (e) => {
+                e.preventDefault();
+                if(!command.trim()) return;
+                setMessages([...messages, { role: 'user', text: command }, { role: 'nexus', text: `Processing: "${command}"... Routing to appropriate agent.` }]);
+                setCommand('');
+            };
+
+            return (
+                <div className="min-h-screen p-4 md:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 max-w-7xl mx-auto">
+                    <header className="col-span-12 flex justify-between items-center border-b border-gray-800 pb-4">
+                        <h1 className="text-xl md:text-2xl font-bold tracking-tighter text-white">NEXUS<span className="text-cyan-400">_OS</span> <span className="text-[10px] text-gray-500 font-normal ml-2">v1.0.0</span></h1>
+                        <div className="flex items-center gap-2 text-[10px] md:text-xs text-gray-500">
+                            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                            ONLINE // LATENCY: 12ms
+                        </div>
+                    </header>
+
+                    <section className="col-span-12 md:col-span-8 bg-[#111113] border border-gray-800 rounded-lg p-4 h-[500px] md:h-[600px] flex flex-col">
+                        <h2 className="text-xs text-gray-500 mb-4 flex items-center gap-2 uppercase tracking-widest"><IconTerminal /> ORCHESTRATOR</h2>
+                        <div className="flex-1 overflow-y-auto space-y-3 mb-4">
+                            {messages.map((msg, i) => (
+                                <div key={i} className={`p-3 rounded text-sm max-w-[90%] ${msg.role === 'user' ? 'bg-gray-800 ml-auto text-right' : 'bg-cyan-950/30 border border-cyan-900/50'}`}>
+                                    <span className={msg.role === 'user' ? 'text-gray-400' : 'text-cyan-400'}>
+                                        {msg.role === 'user' ? '> YOU' : 'NEXUS:'}
+                                    </span>
+                                    <p className="mt-1 text-gray-200">{msg.text}</p>
+                                </div>
+                            ))}
+                        </div>
+                        <form onSubmit={handleCommand} className="flex gap-2">
+                            <input 
+                                type="text" 
+                                value={command}
+                                onChange={(e) => setCommand(e.target.value)}
+                                placeholder="> Command the agent..." 
+                                className="flex-1 bg-black border border-gray-800 rounded p-3 text-sm focus:outline-none focus:border-cyan-500 transition-colors text-white"
+                            />
+                            <button type="submit" className="bg-cyan-500/10 border border-cyan-500/50 hover:bg-cyan-500/20 text-cyan-400 p-3 rounded transition-colors">
+                                <IconSend />
+                            </button>
+                        </form>
+                    </section>
+
+                    <aside className="col-span-12 md:col-span-4 space-y-4">
+                        <div className="bg-[#111113] border border-gray-800 rounded-lg p-4">
+                            <h2 className="text-xs text-gray-500 mb-3 flex items-center gap-2 uppercase tracking-widest"><IconTrendingUp /> TRADING ENGINE</h2>
+                            <div className="text-2xl font-bold text-green-400">+$1,240.50</div>
+                            <div className="text-[10px] text-gray-500 mt-1">24h PnL // 14 Trades</div>
+                            <div className="mt-3 h-16 bg-black/50 rounded flex items-end justify-between px-1 gap-1">
+                                {[40, 70, 45, 80, 60, 90, 75, 95, 60, 85].map((h, i) => (
+                                    <div key={i} className="w-full bg-cyan-500/60 rounded-t" style={{ height: `${h}%` }}></div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="bg-[#111113] border border-gray-800 rounded-lg p-4">
+                            <h2 className="text-xs text-gray-500 mb-3 flex items-center gap-2 uppercase tracking-widest"><IconActivity /> AI EDGE FINDER</h2>
+                            <div className="space-y-3">
+                                <div className="flex justify-between items-center text-xs">
+                                    <span className="text-gray-300">Lakers ML vs Celtics</span>
+                                    <span className="bg-green-500/20 text-green-400 px-2 py-0.5 rounded">+4.2% EV</span>
+                                </div>
+                                <div className="flex justify-between items-center text-xs">
+                                    <span className="text-gray-300">Chiefs -3.5</span>
+                                    <span className="bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded">ARB DETECTED</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-[#111113] border border-gray-800 rounded-lg p-4">
+                            <h2 className="text-xs text-gray-500 mb-3 flex items-center gap-2 uppercase tracking-widest"><IconGitBranch /> REPO DEPLOYER</h2>
+                            <div className="space-y-2">
+                                <div className="flex justify-between text-xs">
+                                    <span className="text-gray-400 truncate mr-2">nexus-os</span>
+                                    <span className="text-green-400 whitespace-nowrap">Ready</span>
+                                </div>
+                                <div className="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                                    <div className="bg-green-500 h-full w-full"></div>
+                                </div>
+                                <p className="text-[10px] text-gray-500 mt-2">Detected: Single File HTML. Target: GitHub Pages.</p>
+                            </div>
+                        </div>
+                        
+                        <div className="bg-[#111113] border border-gray-800 rounded-lg p-4">
+                            <h2 className="text-xs text-gray-500 mb-3 flex items-center gap-2 uppercase tracking-widest"><IconZap /> MACROS</h2>
+                            <div className="grid grid-cols-2 gap-2">
+                                {['Scan Edge', 'Start Bot', 'Analyze Repo', 'Refactor'].map(btn => (
+                                    <button key={btn} onClick={() => setCommand(btn)} className="bg-gray-800 hover:bg-gray-700 text-[10px] p-2 rounded transition-colors uppercase tracking-wider">{btn}</button>
+                                ))}
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
